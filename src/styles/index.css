@@ -8,3 +8,6 @@
 @import './global/base.css';
 @import './global/animations.css';
 @import './global/utilities.css';
+
+/* Theme toggle + light-mode overrides (must be last) */
+@import './global/theme-overrides.css';

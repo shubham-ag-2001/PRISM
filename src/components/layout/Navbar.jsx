@@ -1,8 +1,25 @@
 import { useState, useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { ROUTES } from '../../constants/routes';
 import '../../styles/components/Navbar.css';
+
+function ThemeToggle() {
+  const { isDark, toggleTheme } = useTheme();
+  return (
+    <button
+      id="theme-toggle-btn"
+      className="theme-toggle"
+      onClick={toggleTheme}
+      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={isDark ? 'Light mode' : 'Dark mode'}
+    >
+      <span className="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true">☀️</span>
+      <span className="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true">🌙</span>
+    </button>
+  );
+}
 
 const NAV_LINKS = [
   { label: 'Home',       to: ROUTES.HOME },
@@ -48,7 +65,7 @@ export default function Navbar() {
           <div className="navbar__logo-icon" aria-hidden="true">
             <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
               <polygon points="14,2 26,24 2,24" fill="url(#nav-prism-grad)" />
-              <polygon points="14,8 22,22 6,22" fill="rgba(5,11,24,0.75)" />
+              <polygon className="prism-logo-inner" points="14,8 22,22 6,22" />
               <defs>
                 <linearGradient id="nav-prism-grad" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0%" stopColor="#00d68f" />
@@ -82,6 +99,7 @@ export default function Navbar() {
 
         {/* Desktop actions */}
         <div className="navbar__actions">
+          <ThemeToggle />
           {isAuthenticated ? (
             <>
               <div className="navbar__user-chip">
@@ -131,6 +149,11 @@ export default function Navbar() {
               <Link to={ROUTES.RECOMMENDATIONS} className="navbar__mobile-link" onClick={() => setMobileOpen(false)}>My Recommendations</Link>
             </>
           )}
+          <div className="navbar__mobile-divider" />
+          <div className="navbar__mobile-theme">
+            <span className="navbar__mobile-theme-label">Theme</span>
+            <ThemeToggle />
+          </div>
           <div className="navbar__mobile-divider" />
           {isAuthenticated ? (
             <button className="btn btn--secondary btn--full" onClick={handleLogout}>Sign out</button>
