@@ -1,0 +1,42 @@
+/* App-level styles — layout wrapper & back-to-top */
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+/* Back to top */
+.back-to-top {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--clr-accent-emerald), #00b4a0);
+  color: #050b18;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 20px rgba(0, 214, 143, 0.35);
+  z-index: 50;
+  transition: all var(--transition-base);
+  opacity: 0.85;
+}
+
+.back-to-top:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 28px rgba(0, 214, 143, 0.5);
+  opacity: 1;
+}
+
+.back-to-top:active {
+  transform: translateY(0);
+}

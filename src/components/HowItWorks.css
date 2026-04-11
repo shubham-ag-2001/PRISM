@@ -1,0 +1,227 @@
+.how-it-works {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 214, 143, 0.025) 40%,
+    transparent 100%
+  );
+}
+
+.how-it-works__bg-orb {
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(0, 180, 216, 0.08) 0%, transparent 70%);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(60px);
+}
+
+.how-it-works__header {
+  text-align: center;
+  margin-bottom: 4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Steps layout */
+.how-it-works__steps {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 3rem;
+}
+
+.how-it-works__step-wrapper {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+/* Single Step */
+.how-step {
+  flex: 1;
+  padding: 2.25rem 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.how-step::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(0, 214, 143, 0.04), transparent 60%);
+  border-radius: inherit;
+  transition: opacity var(--transition-base);
+  opacity: 0;
+}
+
+.how-step:hover::before {
+  opacity: 1;
+}
+
+.how-step__number {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  font-size: 3.5rem;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: rgba(255, 255, 255, 0.04);
+  line-height: 1;
+  user-select: none;
+  pointer-events: none;
+}
+
+.how-step__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  background: rgba(0, 214, 143, 0.08);
+  border: 1px solid rgba(0, 214, 143, 0.15);
+  border-radius: var(--radius-md);
+  color: var(--clr-accent-emerald);
+  margin-bottom: 1.5rem;
+  transition: all var(--transition-base);
+}
+
+.how-step:hover .how-step__icon {
+  background: rgba(0, 214, 143, 0.14);
+  transform: scale(1.08);
+  box-shadow: 0 0 24px rgba(0, 214, 143, 0.2);
+}
+
+.how-step__title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--clr-text-primary);
+  margin-bottom: 0.75rem;
+}
+
+.how-step__desc {
+  font-size: 0.9rem;
+  color: var(--clr-text-secondary);
+  line-height: 1.7;
+  margin-bottom: 1.5rem;
+}
+
+.how-step__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.how-step__time {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--clr-accent-emerald);
+}
+
+/* Connector */
+.step-connector {
+  display: flex;
+  align-items: center;
+  padding: 0 0.5rem;
+  margin-bottom: 2rem;
+}
+
+.step-connector__line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.step-connector__dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--clr-accent-emerald);
+}
+
+.step-connector__dot--1 { opacity: 0.8; }
+.step-connector__dot--2 { opacity: 0.5; }
+.step-connector__dot--3 { opacity: 0.3; }
+
+.step-connector__arrow {
+  flex-shrink: 0;
+}
+
+/* CTA Row */
+.how-it-works__cta-row {
+  display: flex;
+  justify-content: center;
+}
+
+.how-it-works__cta-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 2rem 2.5rem;
+  width: 100%;
+  max-width: 840px;
+  background: linear-gradient(135deg, rgba(0, 214, 143, 0.06), rgba(0, 180, 216, 0.04));
+  border-color: rgba(0, 214, 143, 0.15);
+}
+
+.how-it-works__cta-content {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.how-it-works__cta-icon {
+  font-size: 2rem;
+  flex-shrink: 0;
+}
+
+.how-it-works__cta-content h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--clr-text-primary);
+  margin-bottom: 0.25rem;
+}
+
+.how-it-works__cta-content p {
+  font-size: 0.875rem;
+  color: var(--clr-text-secondary);
+}
+
+@media (max-width: 1024px) {
+  .how-it-works__steps {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.5rem;
+  }
+
+  .how-it-works__step-wrapper {
+    flex-direction: column;
+  }
+
+  .step-connector {
+    transform: rotate(90deg);
+    margin: -0.5rem 0;
+  }
+
+  .how-it-works__cta-card {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .how-it-works__cta-content {
+    flex-direction: column;
+    text-align: center;
+  }
+}
