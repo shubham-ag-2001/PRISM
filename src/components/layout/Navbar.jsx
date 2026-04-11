@@ -1,0 +1,147 @@
+import { useState, useEffect } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { ROUTES } from '../../constants/routes';
+import '../../styles/components/Navbar.css';
+
+const NAV_LINKS = [
+  { label: 'Home',       to: ROUTES.HOME },
+  { label: 'Dashboard',  to: ROUTES.DASHBOARD },
+  { label: 'My Score',   to: ROUTES.RECOMMENDATIONS },
+];
+
+/**
+ * Navbar — Fixed header with scroll-aware glassmorphism,
+ * auth-aware nav links, and mobile hamburger menu.
+ */
+export default function Navbar() {
+  const [scrolled,    setScrolled   ] = useState(false);
+  const [mobileOpen,  setMobileOpen ] = useState(false);
+  const { isAuthenticated, user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const onResize = () => { if (window.innerWidth > 900) setMobileOpen(false); };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  // Close mobile nav on route change
+  useEffect(() => { setMobileOpen(false); }, []);
+
+  const handleLogout = () => {
+    logout();
+    navigate(ROUTES.HOME);
+  };
+
+  return (
+    <header className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`} role="banner">
+      <div className="container navbar__inner">
+        {/* Logo */}
+        <Link to={ROUTES.HOME} className="navbar__logo" aria-label="PRISM home">
+          <div className="navbar__logo-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+              <polygon points="14,2 26,24 2,24" fill="url(#nav-prism-grad)" />
+              <polygon points="14,8 22,22 6,22" fill="rgba(5,11,24,0.75)" />
+              <defs>
+                <linearGradient id="nav-prism-grad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#00d68f" />
+                  <stop offset="100%" stopColor="#00b4d8" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div className="navbar__logo-text">
+            <span className="navbar__logo-name">PRISM</span>
+            <span className="navbar__logo-sub">Credit Intelligence</span>
+          </div>
+        </Link>
+
+        {/* Desktop nav — only show authenticated links when logged in */}
+        <nav className="navbar__links" aria-label="Primary navigation">
+          <NavLink to={ROUTES.HOME} className={({ isActive }) => `navbar__link ${isActive ? 'navbar__link--active' : ''}`} end>
+            Home
+          </NavLink>
+          {isAuthenticated && (
+            <>
+              <NavLink to={ROUTES.DASHBOARD} className={({ isActive }) => `navbar__link ${isActive ? 'navbar__link--active' : ''}`}>
+                Dashboard
+              </NavLink>
+              <NavLink to={ROUTES.RECOMMENDATIONS} className={({ isActive }) => `navbar__link ${isActive ? 'navbar__link--active' : ''}`}>
+                My Recommendations
+              </NavLink>
+            </>
+          )}
+        </nav>
+
+        {/* Desktop actions */}
+        <div className="navbar__actions">
+          {isAuthenticated ? (
+            <>
+              <div className="navbar__user-chip">
+                <span className="navbar__user-avatar" aria-hidden="true">
+                  {user?.fullName?.[0]?.toUpperCase() ?? '?'}
+                </span>
+                <span className="navbar__user-name">{user?.fullName?.split(' ')[0]}</span>
+              </div>
+              <button id="nav-logout-btn" className="btn btn--ghost btn--sm" onClick={handleLogout}>
+                Sign out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to={ROUTES.AUTH} className="navbar__signin">Sign in</Link>
+              <Link to={`${ROUTES.AUTH}?mode=register`} id="nav-get-started" className="btn btn--primary btn--sm">
+                Get Started
+              </Link>
+            </>
+          )}
+        </div>
+
+        {/* Hamburger */}
+        <button
+          className={`navbar__hamburger ${mobileOpen ? 'navbar__hamburger--open' : ''}`}
+          onClick={() => setMobileOpen(!mobileOpen)}
+          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-nav"
+        >
+          <span /><span /><span />
+        </button>
+      </div>
+
+      {/* Mobile menu */}
+      <div
+        id="mobile-nav"
+        className={`navbar__mobile ${mobileOpen ? 'navbar__mobile--open' : ''}`}
+        role="navigation"
+        aria-label="Mobile navigation"
+      >
+        <nav className="navbar__mobile-links">
+          <Link to={ROUTES.HOME} className="navbar__mobile-link" onClick={() => setMobileOpen(false)}>Home</Link>
+          {isAuthenticated && (
+            <>
+              <Link to={ROUTES.DASHBOARD} className="navbar__mobile-link" onClick={() => setMobileOpen(false)}>Dashboard</Link>
+              <Link to={ROUTES.RECOMMENDATIONS} className="navbar__mobile-link" onClick={() => setMobileOpen(false)}>My Recommendations</Link>
+            </>
+          )}
+          <div className="navbar__mobile-divider" />
+          {isAuthenticated ? (
+            <button className="btn btn--secondary btn--full" onClick={handleLogout}>Sign out</button>
+          ) : (
+            <>
+              <Link to={ROUTES.AUTH} className="btn btn--secondary btn--full" onClick={() => setMobileOpen(false)}>Sign in</Link>
+              <Link to={`${ROUTES.AUTH}?mode=register`} className="btn btn--primary btn--full" onClick={() => setMobileOpen(false)}>Get Started Free</Link>
+            </>
+          )}
+        </nav>
+      </div>
+    </header>
+  );
+}

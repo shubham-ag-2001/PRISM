@@ -1,0 +1,10 @@
+/* PRISM — Main Style Entry Point */
+
+/* Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+/* Design System */
+@import './global/variables.css';
+@import './global/base.css';
+@import './global/animations.css';
+@import './global/utilities.css';

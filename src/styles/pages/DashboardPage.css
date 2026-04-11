@@ -1,0 +1,178 @@
+/* ============================================================
+   Dashboard Page Styles
+   ============================================================ */
+
+.dash-page {
+  min-height: 100vh;
+  position: relative;
+  padding-top: var(--nav-height);
+}
+
+.dash-page__bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 20% 20%, rgba(0,214,143,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 80%, rgba(0,180,216,0.05) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.dash-page__container {
+  position: relative; z-index: 1;
+  padding-top: var(--space-10);
+  padding-bottom: var(--space-16);
+}
+
+.dash-page__header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 1.5rem; margin-bottom: var(--space-8); flex-wrap: wrap;
+}
+
+.dash-page__title {
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: var(--fw-extrabold);
+  letter-spacing: -0.025em;
+  margin-bottom: 0.35rem;
+}
+
+.dash-page__subtitle {
+  font-size: var(--text-base); color: var(--clr-text-secondary); max-width: 560px;
+}
+
+/* ── Fetch Panel ──────────────────────────────────────────── */
+.fetch-panel {
+  padding: 2.25rem; max-width: 760px;
+}
+
+.fetch-panel__header {
+  display: flex; align-items: flex-start; gap: 1.25rem;
+  margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--clr-border);
+}
+
+.fetch-panel__icon { font-size: 2.5rem; flex-shrink: 0; margin-top: 0.1rem; }
+.fetch-panel__title { font-size: var(--text-xl); font-weight: var(--fw-bold); margin-bottom: 0.35rem; }
+.fetch-panel__sub { font-size: var(--text-sm); color: var(--clr-text-secondary); line-height: 1.7; }
+
+.fetch-form__grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.fetch-form__field--full { grid-column: 1 / -1; }
+
+.fetch-form__api-err {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.75rem 1rem; border-radius: var(--radius-md);
+  background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2);
+  font-size: var(--text-sm); color: var(--clr-red);
+  margin-bottom: 1rem;
+}
+
+.fetch-form__footer {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1.5rem; flex-wrap: wrap;
+}
+
+.fetch-form__trust { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.fetch-form__trust-item { font-size: var(--text-xs); font-weight: var(--fw-medium); color: var(--clr-text-muted); }
+
+.fetch-progress {
+  margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--clr-border);
+}
+
+.fetch-progress__steps { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.fetch-progress__step {
+  display: flex; align-items: center; gap: 0.65rem;
+  font-size: var(--text-sm); color: var(--clr-text-secondary);
+  animation: fadeUp 0.5s var(--ease) backwards;
+}
+
+.fetch-progress__dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--clr-emerald); flex-shrink: 0;
+  animation: pulseDot 1.2s infinite;
+}
+
+/* ── Gauge ────────────────────────────────────────────────── */
+.dash-gauge { position: relative; display: flex; flex-direction: column; align-items: center; }
+.dash-gauge__svg { width: 100%; max-width: 260px; }
+
+.dash-gauge__overlay {
+  position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+  text-align: center; pointer-events: none;
+}
+
+.dash-gauge__score { font-size: 2.75rem; font-weight: var(--fw-black); letter-spacing: -0.03em; line-height: 1; }
+.dash-gauge__label { font-size: 0.85rem; font-weight: var(--fw-semibold); display: block; margin-top: 0.1rem; }
+.dash-gauge__sub { font-size: var(--text-xs); color: var(--clr-text-muted); margin-top: 0.2rem; }
+
+/* ── Score Result ─────────────────────────────────────────── */
+.score-result { display: flex; flex-direction: column; gap: 2.5rem; }
+
+.score-result__banner {
+  display: grid; grid-template-columns: auto 1fr;
+  gap: 2.5rem; padding: 2.5rem; align-items: center;
+}
+
+.score-result__heading {
+  font-size: var(--text-2xl); font-weight: var(--fw-extrabold);
+  letter-spacing: -0.02em; margin: 0.5rem 0;
+}
+
+.score-result__range-advice {
+  font-size: var(--text-base); color: var(--clr-text-secondary); margin-bottom: 0.75rem;
+}
+
+.score-result__meta {
+  display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;
+  font-size: var(--text-xs); color: var(--clr-text-muted); margin-bottom: 1.25rem;
+}
+
+.score-result__actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+.score-result__dims-section {}
+.score-result__dims-title {
+  font-size: var(--text-xl); font-weight: var(--fw-bold); margin-bottom: 1.25rem;
+  letter-spacing: -0.015em;
+}
+
+.score-result__dims-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px,1fr)); gap: 1.25rem;
+}
+
+/* Dimension detail card */
+.dim-detail-card { padding: 1.5rem; }
+
+.dim-detail-card__header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.dim-detail-card__label { font-size: var(--text-sm); font-weight: var(--fw-bold); }
+.dim-detail-card__score { font-size: var(--text-xl); font-weight: var(--fw-black); letter-spacing: -0.02em; }
+
+.dim-detail-card__bar-track { height: 5px; background: rgba(255,255,255,0.06); border-radius: 3px; margin-bottom: 1rem; overflow: hidden; }
+.dim-detail-card__bar-fill { height: 100%; border-radius: 3px; transition: width 1.2s var(--ease); }
+
+.dim-detail-card__desc { font-size: var(--text-sm); color: var(--clr-text-secondary); line-height: 1.65; margin-bottom: 0.75rem; }
+
+.dim-detail-card__weight {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: var(--text-xs); color: var(--clr-text-muted);
+  padding-top: 0.75rem; border-top: 1px solid var(--clr-border);
+}
+
+.score-result__refresh-note {
+  display: flex; align-items: center; gap: 0.5rem;
+  font-size: var(--text-sm); color: var(--clr-text-muted);
+  padding: 0.85rem 1.25rem;
+  border: 1px solid var(--clr-border); border-radius: var(--radius-full);
+  align-self: flex-start;
+}
+
+@media (max-width: 800px) {
+  .fetch-form__grid { grid-template-columns: 1fr; }
+  .fetch-form__footer { flex-direction: column; align-items: flex-start; }
+  .score-result__banner { grid-template-columns: 1fr; }
+  .dash-page__header { flex-direction: column; }
+}

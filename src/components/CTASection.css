@@ -1,0 +1,328 @@
+.cta-section {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Glows */
+.cta-section__glow {
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(0, 214, 143, 0.12) 0%, transparent 70%);
+  top: -100px;
+  left: -100px;
+  border-radius: 50%;
+  filter: blur(80px);
+  pointer-events: none;
+}
+
+.cta-section__glow--2 {
+  background: radial-gradient(circle, rgba(0, 180, 216, 0.1) 0%, transparent 70%);
+  top: auto;
+  left: auto;
+  bottom: -100px;
+  right: -100px;
+}
+
+/* Inner layout */
+.cta-section__inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  align-items: start;
+}
+
+/* Left form side */
+.cta-section__form-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.cta-section__title {
+  font-size: clamp(2rem, 3.5vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.cta-section__subtitle {
+  font-size: 1rem;
+  color: var(--clr-text-secondary);
+  line-height: 1.7;
+}
+
+/* Form */
+.cta-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 2rem;
+}
+
+.cta-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.cta-form__label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--clr-text-secondary);
+  letter-spacing: 0.03em;
+}
+
+.cta-form__input {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1rem;
+  color: var(--clr-text-primary);
+  font-size: 0.95rem;
+  font-family: inherit;
+  transition: all var(--transition-base);
+  outline: none;
+}
+
+.cta-form__input::placeholder {
+  color: var(--clr-text-muted);
+}
+
+.cta-form__input:focus {
+  border-color: var(--clr-accent-emerald);
+  box-shadow: 0 0 0 3px rgba(0, 214, 143, 0.12);
+  background: rgba(0, 214, 143, 0.04);
+}
+
+.cta-form__hint {
+  font-size: 0.72rem;
+  color: var(--clr-text-muted);
+}
+
+.cta-form__error {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.85rem;
+}
+
+.cta-form__submit {
+  width: 100%;
+  padding: 1rem;
+  font-size: 1rem;
+}
+
+.cta-form__legal {
+  font-size: 0.72rem;
+  color: var(--clr-text-muted);
+  text-align: center;
+  line-height: 1.6;
+}
+
+.cta-form__link {
+  color: var(--clr-accent-emerald);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Success state */
+.cta-success {
+  padding: 2.5rem;
+  text-align: center;
+  border-color: rgba(0, 214, 143, 0.2);
+  background: linear-gradient(135deg, rgba(0, 214, 143, 0.06), transparent);
+}
+
+.cta-success__icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+.cta-success__title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--clr-text-primary);
+  margin-bottom: 0.5rem;
+}
+
+.cta-success__text {
+  font-size: 0.9rem;
+  color: var(--clr-text-secondary);
+  margin-bottom: 1.5rem;
+}
+
+.cta-success__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  text-align: left;
+}
+
+.cta-success__step {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--clr-text-secondary);
+}
+
+.cta-success__step-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--clr-accent-emerald);
+  flex-shrink: 0;
+  animation: pulse-dot 1.5s infinite;
+}
+
+/* Trust row */
+.cta-trust-row {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.cta-trust-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--clr-text-secondary);
+}
+
+/* Right visual side */
+.cta-section__visual-side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.cta-visual-card {
+  padding: 2rem;
+}
+
+/* Score Distribution */
+.score-distribution__title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--clr-text-secondary);
+  margin-bottom: 1.25rem;
+}
+
+.score-distribution__bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.score-bar__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.score-bar__range {
+  font-size: 0.8rem;
+  font-weight: 700;
+  min-width: 90px;
+}
+
+.score-bar__label {
+  font-size: 0.75rem;
+  color: var(--clr-text-muted);
+  flex: 1;
+}
+
+.score-bar__pct {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--clr-text-secondary);
+}
+
+.score-bar__track {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.score-bar__fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 1s ease;
+  box-shadow: 0 0 8px currentColor;
+}
+
+/* FAQ */
+.cta-faq {
+  padding: 1.5rem;
+}
+
+.cta-faq__title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--clr-text-primary);
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--clr-border);
+}
+
+.faq-item {
+  border-bottom: 1px solid var(--clr-border);
+}
+
+.faq-item:last-child {
+  border-bottom: none;
+}
+
+.faq-item__question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.85rem 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--clr-text-primary);
+  cursor: pointer;
+  transition: color var(--transition-fast);
+  gap: 0.75rem;
+  text-align: left;
+}
+
+.faq-item__question:hover {
+  color: var(--clr-accent-emerald);
+}
+
+.faq-item__chevron {
+  color: var(--clr-text-muted);
+  flex-shrink: 0;
+  transition: transform var(--transition-base);
+}
+
+.faq-item__chevron--open {
+  transform: rotate(180deg);
+  color: var(--clr-accent-emerald);
+}
+
+.faq-item__answer {
+  font-size: 0.82rem;
+  color: var(--clr-text-secondary);
+  line-height: 1.7;
+  padding-bottom: 0.85rem;
+}
+
+@media (max-width: 1024px) {
+  .cta-section__inner {
+    grid-template-columns: 1fr;
+  }
+}
