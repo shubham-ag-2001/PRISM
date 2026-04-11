@@ -2,15 +2,45 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { ROUTES } from '../../constants/routes';
+import { DEMO_CREDENTIALS } from '../../constants/demoData';
 import { validateLoginForm, validateRegisterForm } from '../../utils/validators';
 import Spinner from '../../components/ui/Spinner';
 import '../../styles/pages/AuthPage.css';
 
 // ─────────────────────────────────────────────────────────────
+// Demo hint banner (click-to-fill)
+// ─────────────────────────────────────────────────────────────
+function DemoHintBanner({ onFill }) {
+  return (
+    <div className="auth-demo-banner">
+      <div className="auth-demo-banner__left">
+        <span className="auth-demo-banner__icon" aria-hidden="true">🎯</span>
+        <div>
+          <div className="auth-demo-banner__title">Try the Demo Account</div>
+          <div className="auth-demo-banner__creds">
+            <code>{DEMO_CREDENTIALS.email}</code>
+            <span>/</span>
+            <code>{DEMO_CREDENTIALS.password}</code>
+          </div>
+        </div>
+      </div>
+      <button
+        type="button"
+        id="fill-demo-btn"
+        className="btn btn--sm auth-demo-banner__btn"
+        onClick={onFill}
+      >
+        Auto-fill →
+      </button>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
 // Login Form
 // ─────────────────────────────────────────────────────────────
 function LoginForm({ onSwitch }) {
-  const { login } = useAuth();
+  const { login }  = useAuth();
   const navigate   = useNavigate();
   const location   = useLocation();
 
@@ -24,6 +54,12 @@ function LoginForm({ onSwitch }) {
   const handleChange = (e) => {
     setValues((v) => ({ ...v, [e.target.name]: e.target.value }));
     setErrors((er) => ({ ...er, [e.target.name]: '' }));
+    setApiErr('');
+  };
+
+  const fillDemo = () => {
+    setValues({ email: DEMO_CREDENTIALS.email, password: DEMO_CREDENTIALS.password });
+    setErrors({});
     setApiErr('');
   };
 
@@ -48,24 +84,38 @@ function LoginForm({ onSwitch }) {
       <h2 className="auth-form__title">Welcome back</h2>
       <p className="auth-form__sub">Sign in to access your PRISM score.</p>
 
+      {/* Demo hint */}
+      <DemoHintBanner onFill={fillDemo} />
+
       {apiErr && <div className="auth-api-error" role="alert">{apiErr}</div>}
 
       <div className="form-field">
         <label htmlFor="login-email" className="form-label">Email address</label>
-        <input id="login-email" name="email" type="email" className={`form-input ${errors.email ? 'form-input--error' : ''}`}
-          placeholder="you@example.com" value={values.email} onChange={handleChange} autoComplete="email" />
+        <input
+          id="login-email" name="email" type="email"
+          className={`form-input ${errors.email ? 'form-input--error' : ''}`}
+          placeholder="you@example.com" value={values.email}
+          onChange={handleChange} autoComplete="email"
+        />
         {errors.email && <span className="form-error">{errors.email}</span>}
       </div>
 
       <div className="form-field">
         <label htmlFor="login-password" className="form-label">Password</label>
-        <input id="login-password" name="password" type="password" className={`form-input ${errors.password ? 'form-input--error' : ''}`}
-          placeholder="••••••••" value={values.password} onChange={handleChange} autoComplete="current-password" />
+        <input
+          id="login-password" name="password" type="password"
+          className={`form-input ${errors.password ? 'form-input--error' : ''}`}
+          placeholder="••••••••" value={values.password}
+          onChange={handleChange} autoComplete="current-password"
+        />
         {errors.password && <span className="form-error">{errors.password}</span>}
       </div>
 
       <button id="login-submit-btn" type="submit" className="btn btn--primary btn--full btn--lg" disabled={loading}>
-        {loading ? <><Spinner size="sm" color="#050b18" /><span>Signing in…</span></> : <span>Sign In</span>}
+        {loading
+          ? <><Spinner size="sm" color="#050b18" /><span>Signing in…</span></>
+          : <span>Sign In</span>
+        }
       </button>
 
       <p className="auth-form__switch">
@@ -119,15 +169,19 @@ function RegisterForm({ onSwitch }) {
 
       <div className="form-field">
         <label htmlFor="reg-fullname" className="form-label">Full name</label>
-        <input id="reg-fullname" name="fullName" type="text" className={`form-input ${errors.fullName ? 'form-input--error' : ''}`}
-          placeholder="Rahul Sharma" value={values.fullName} onChange={handleChange} autoComplete="name" />
+        <input id="reg-fullname" name="fullName" type="text"
+          className={`form-input ${errors.fullName ? 'form-input--error' : ''}`}
+          placeholder="Rahul Sharma" value={values.fullName}
+          onChange={handleChange} autoComplete="name" />
         {errors.fullName && <span className="form-error">{errors.fullName}</span>}
       </div>
 
       <div className="form-field">
         <label htmlFor="reg-email" className="form-label">Email address</label>
-        <input id="reg-email" name="email" type="email" className={`form-input ${errors.email ? 'form-input--error' : ''}`}
-          placeholder="you@example.com" value={values.email} onChange={handleChange} autoComplete="email" />
+        <input id="reg-email" name="email" type="email"
+          className={`form-input ${errors.email ? 'form-input--error' : ''}`}
+          placeholder="you@example.com" value={values.email}
+          onChange={handleChange} autoComplete="email" />
         {errors.email && <span className="form-error">{errors.email}</span>}
       </div>
 
@@ -135,22 +189,29 @@ function RegisterForm({ onSwitch }) {
         <label htmlFor="reg-phone" className="form-label">Mobile number</label>
         <div className="form-input-group">
           <span className="form-input-prefix">🇮🇳 +91</span>
-          <input id="reg-phone" name="phone" type="tel" className={`form-input form-input--prefixed ${errors.phone ? 'form-input--error' : ''}`}
-            placeholder="9876543210" value={values.phone} onChange={handleChange} autoComplete="tel" maxLength={10} />
+          <input id="reg-phone" name="phone" type="tel"
+            className={`form-input form-input--prefixed ${errors.phone ? 'form-input--error' : ''}`}
+            placeholder="9876543210" value={values.phone}
+            onChange={handleChange} autoComplete="tel" maxLength={10} />
         </div>
         {errors.phone && <span className="form-error">{errors.phone}</span>}
       </div>
 
       <div className="form-field">
         <label htmlFor="reg-password" className="form-label">Password</label>
-        <input id="reg-password" name="password" type="password" className={`form-input ${errors.password ? 'form-input--error' : ''}`}
-          placeholder="Min 8 chars, 1 uppercase, 1 digit" value={values.password} onChange={handleChange} autoComplete="new-password" />
+        <input id="reg-password" name="password" type="password"
+          className={`form-input ${errors.password ? 'form-input--error' : ''}`}
+          placeholder="Min 8 chars, 1 uppercase, 1 digit" value={values.password}
+          onChange={handleChange} autoComplete="new-password" />
         {errors.password && <span className="form-error">{errors.password}</span>}
         <span className="form-hint">Min. 8 characters, 1 uppercase letter, 1 digit</span>
       </div>
 
       <button id="register-submit-btn" type="submit" className="btn btn--primary btn--full btn--lg" disabled={loading}>
-        {loading ? <><Spinner size="sm" color="#050b18" /><span>Creating account…</span></> : <span>Create Free Account</span>}
+        {loading
+          ? <><Spinner size="sm" color="#050b18" /><span>Creating account…</span></>
+          : <span>Create Free Account</span>
+        }
       </button>
 
       <p className="auth-form__legal">
@@ -178,14 +239,13 @@ export default function AuthPage() {
   const initialMode         = searchParams.get('mode') === 'register' ? 'register' : 'login';
   const [mode, setMode]     = useState(initialMode);
 
-  // Redirect if already authenticated
   useEffect(() => {
     if (isAuthenticated) navigate(ROUTES.DASHBOARD, { replace: true });
   }, [isAuthenticated, navigate]);
 
   return (
     <div className="auth-page">
-      {/* Left: Decorative panel */}
+      {/* Left decorative panel */}
       <div className="auth-panel" aria-hidden="true">
         <div className="auth-panel__orb auth-panel__orb--1" />
         <div className="auth-panel__orb auth-panel__orb--2" />
@@ -227,15 +287,14 @@ export default function AuthPage() {
             ))}
           </div>
 
-          {/* Score preview card */}
           <div className="auth-panel__score-preview glass-card">
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'0.75rem' }}>
-              <span style={{ fontSize:'0.78rem', color:'var(--clr-text-muted)', fontWeight:600 }}>Sample PRISM Score</span>
-              <span className="badge badge--emerald">Very Good</span>
+              <span style={{ fontSize:'0.78rem', color:'var(--clr-text-muted)', fontWeight:600 }}>Demo PRISM Score</span>
+              <span className="badge badge--cyan">Very Good</span>
             </div>
-            <div style={{ fontSize:'2.5rem', fontWeight:900, letterSpacing:'-0.03em' }} className="gradient-text">748</div>
+            <div style={{ fontSize:'2.5rem', fontWeight:900, letterSpacing:'-0.03em' }} className="gradient-text">751</div>
             <div style={{ fontSize:'0.72rem', color:'var(--clr-text-muted)', marginTop:'0.3rem' }}>
-              Based on 7 dimensions of your financial life
+              Ramesh Kumar · Swiggy Delivery Partner
             </div>
           </div>
         </div>
@@ -244,24 +303,15 @@ export default function AuthPage() {
       {/* Right: Auth form */}
       <div className="auth-form-panel">
         <div className="auth-form-panel__inner">
-          {/* Tab switcher */}
           <div className="auth-tabs" role="tablist">
-            <button
-              id="tab-login"
-              role="tab"
-              aria-selected={mode === 'login'}
+            <button id="tab-login" role="tab" aria-selected={mode === 'login'}
               className={`auth-tab ${mode === 'login' ? 'auth-tab--active' : ''}`}
-              onClick={() => setMode('login')}
-            >
+              onClick={() => setMode('login')}>
               Sign In
             </button>
-            <button
-              id="tab-register"
-              role="tab"
-              aria-selected={mode === 'register'}
+            <button id="tab-register" role="tab" aria-selected={mode === 'register'}
               className={`auth-tab ${mode === 'register' ? 'auth-tab--active' : ''}`}
-              onClick={() => setMode('register')}
-            >
+              onClick={() => setMode('register')}>
               Create Account
             </button>
           </div>
@@ -271,9 +321,7 @@ export default function AuthPage() {
             : <RegisterForm onSwitch={() => setMode('login')} />
           }
 
-          <Link to={ROUTES.HOME} className="auth-back-link">
-            ← Back to home
-          </Link>
+          <Link to={ROUTES.HOME} className="auth-back-link">← Back to home</Link>
         </div>
       </div>
     </div>

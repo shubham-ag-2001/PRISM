@@ -10,10 +10,12 @@
 
 import { delay } from './api';
 import { storage } from '../utils/storage';
+import { DEMO_CREDENTIALS, DEMO_USER, DEMO_SCORE_RESULT } from '../constants/demoData';
 
 /** Storage keys */
-const TOKEN_KEY  = 'prism_token';
-const USER_KEY   = 'prism_user';
+const TOKEN_KEY = 'token';
+const USER_KEY  = 'user';
+const SCORE_KEY = 'score_result';
 
 // ---------------------------------------------------------------------------
 // Types (JSDoc)
@@ -42,10 +44,11 @@ const USER_KEY   = 'prism_user';
  * @property {string}  user.phone
  * @property {string}  user.fullName
  * @property {boolean} user.kycDone
+ * @property {boolean} user.isDemo
  */
 
 // ---------------------------------------------------------------------------
-// Mock helpers
+// Helpers
 // ---------------------------------------------------------------------------
 
 function generateMockToken(email) {
@@ -54,13 +57,22 @@ function generateMockToken(email) {
 
 function generateMockUser(payload) {
   return {
-    id:       `usr_${Math.random().toString(36).slice(2, 10)}`,
-    email:    payload.email,
-    phone:    payload.phone ?? '',
-    fullName: payload.fullName ?? payload.email.split('@')[0],
-    kycDone:  false,
+    id:        `usr_${Math.random().toString(36).slice(2, 10)}`,
+    email:     payload.email,
+    phone:     payload.phone ?? '',
+    fullName:  payload.fullName ?? payload.email.split('@')[0],
+    kycDone:   false,
+    isDemo:    false,
     createdAt: new Date().toISOString(),
   };
+}
+
+/** Returns true if the login payload matches demo credentials. */
+function isDemoLogin(payload) {
+  return (
+    payload.email.trim().toLowerCase() === DEMO_CREDENTIALS.email &&
+    payload.password === DEMO_CREDENTIALS.password
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -76,9 +88,15 @@ export async function register(payload) {
   // ── MOCK ──────────────────────────────────────────────────
   await delay();
 
-  // Simulate duplicate email check
+  // Block registering with demo email
+  if (payload.email.trim().toLowerCase() === DEMO_CREDENTIALS.email) {
+    const err = new Error('This email is reserved for the PRISM demo account. Please use a different email.');
+    err.status = 409;
+    throw err;
+  }
+
   const existing = storage.get(USER_KEY);
-  if (existing?.email === payload.email) {
+  if (existing?.email === payload.email && !existing?.isDemo) {
     const err = new Error('An account with this email already exists.');
     err.status = 409;
     throw err;
@@ -97,21 +115,47 @@ export async function register(payload) {
 
 /**
  * Login with email + password.
+ *
+ * Special case: demo@prism.com / Prism@123 bypasses password check,
+ * logs in as the PRISM demo user, and pre-seeds their score result.
+ *
  * @param {LoginPayload} payload
  * @returns {Promise<AuthResponse>}
  */
 export async function login(payload) {
-  // ── MOCK ──────────────────────────────────────────────────
+  // ── DEMO USER fast-path ────────────────────────────────────
+  if (isDemoLogin(payload)) {
+    // Shorter delay for demo — feels snappy
+    await delay(600);
+
+    const token = generateMockToken(DEMO_CREDENTIALS.email);
+
+    storage.set(TOKEN_KEY, token);
+    storage.set(USER_KEY,  DEMO_USER);
+
+    // Pre-seed the PRISM score so the dashboard shows it immediately
+    storage.set(SCORE_KEY, DEMO_SCORE_RESULT);
+
+    return { token, user: DEMO_USER };
+  }
+
+  // ── STANDARD MOCK ──────────────────────────────────────────
   await delay();
 
   const storedUser = storage.get(USER_KEY);
 
-  // Accept any stored user or auto-create one for demo
+  // Accept the stored user (if they registered before) or auto-create
+  if (storedUser && storedUser.email !== payload.email) {
+    const err = new Error('Incorrect email or password.');
+    err.status = 401;
+    throw err;
+  }
+
   const user  = storedUser ?? generateMockUser(payload);
   const token = generateMockToken(payload.email);
 
   storage.set(TOKEN_KEY, token);
-  storage.set(USER_KEY, user);
+  storage.set(USER_KEY,  user);
 
   return { token, user };
   // ── REAL API ───────────────────────────────────────────────
@@ -125,6 +169,7 @@ export async function login(payload) {
 export function logout() {
   storage.remove(TOKEN_KEY);
   storage.remove(USER_KEY);
+  storage.remove(SCORE_KEY);
 }
 
 /**
