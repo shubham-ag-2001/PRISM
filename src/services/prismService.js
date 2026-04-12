@@ -30,7 +30,7 @@ const SCORE_KEY = 'score_result';
  * @typedef {Object} DimensionScore
  * @property {string} id
  * @property {string} label
- * @property {number} score       - 300–850
+ * @property {number} score       - 300–900
  * @property {number} weight
  * @property {string} color
  * @property {string} description
@@ -38,7 +38,7 @@ const SCORE_KEY = 'score_result';
 
 /**
  * @typedef {Object} PrismScoreResult
- * @property {number}           compositeScore  - Final PRISM score (300–850)
+ * @property {number}           compositeScore  - Final PRISM score (300–900)
  * @property {DimensionScore[]} dimensions      - Per-dimension breakdown
  * @property {string}           fetchedAt        - ISO timestamp
  * @property {string}           nextRefreshAt    - ISO timestamp (30 days later)
@@ -73,7 +73,7 @@ function generateMockDimensions(pan) {
     const range = 300;
     const base  = 520;
     const hash  = (seed * (i + 3)) % range;
-    const score = Math.min(850, base + hash);
+    const score = Math.min(900, base + hash);
 
     return {
       id:          dim.id,

@@ -69,7 +69,7 @@ function PrismGauge({ score, color }) {
         <circle cx={cx} cy={cy} r="3.5" fill="var(--clr-bg-primary)"/>
         {/* Labels */}
         <text x="18"  y="148" fill="var(--clr-text-muted)" fontSize="10" fontFamily="Inter,sans-serif" fontWeight="500">300</text>
-        <text x="222" y="148" fill="var(--clr-text-muted)" fontSize="10" fontFamily="Inter,sans-serif" fontWeight="500">850</text>
+        <text x="222" y="148" fill="var(--clr-text-muted)" fontSize="10" fontFamily="Inter,sans-serif" fontWeight="500">900</text>
       </svg>
       <div className="dash-gauge__overlay">
         <div className="dash-gauge__score" style={{ color }}>{score}</div>
@@ -82,7 +82,7 @@ function PrismGauge({ score, color }) {
 
 // ─── Dimension Bar ─────────────────────────────────────────
 function DimensionBar({ dim }) {
-  const pct = Math.round(((dim.score - 300) / 550) * 100);
+  const pct = Math.round(((dim.score - 300) / 600) * 100);
   return (
     <div className="dim-bar">
       <div className="dim-bar__header">

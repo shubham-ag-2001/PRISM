@@ -19,7 +19,7 @@ const STEPS = [
     step:      '03',
     icon:      '⚡',
     title:     'Fetch your PRISM score',
-    desc:      'Our engine analyses 7 dimensions of your financial behaviour and returns a composite 300–850 score instantly.',
+    desc:      'Our engine analyses 7 dimensions of your financial behaviour and returns a composite 300–900 score instantly.',
     highlight: '< 30 seconds',
   },
   {

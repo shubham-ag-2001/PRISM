@@ -115,7 +115,7 @@ function ScoreGauge({ score = DEMO_SCORE }) {
 
         {/* Score Labels */}
         <text x="18" y="136" fill="#4a5578" fontSize="9" fontFamily="Inter, sans-serif" fontWeight="500">300</text>
-        <text x="198" y="136" fill="#4a5578" fontSize="9" fontFamily="Inter, sans-serif" fontWeight="500">850</text>
+        <text x="198" y="136" fill="#4a5578" fontSize="9" fontFamily="Inter, sans-serif" fontWeight="500">900</text>
         <text x={cx} y={cx - 16} fill={color} fontSize="38" fontFamily="Inter, sans-serif" fontWeight="800" textAnchor="middle">{animatedScore}</text>
         <text x={cx} y={cx + 8} fill="#8b9cc8" fontSize="11" fontFamily="Inter, sans-serif" fontWeight="500" textAnchor="middle">{label}</text>
       </svg>

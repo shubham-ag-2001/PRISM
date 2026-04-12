@@ -1,5 +1,5 @@
 /**
- * Maps a credit score (300–850) to a color and label.
+ * Maps a credit score (300–900) to a color and label.
  * @param {number} score
  * @returns {{ color: string, label: string, gradient: string }}
  */
@@ -40,13 +40,13 @@ export function getScoreCategory(score) {
 }
 
 /**
- * Converts a credit score (300–850) to a gauge angle.
- * Maps 300–850 to 0–180 degrees.
+ * Converts a credit score (300–900) to a gauge angle.
+ * Maps 300–900 to 0–180 degrees.
  * @param {number} score
  * @returns {number} degrees
  */
 export function scoreToAngle(score) {
   const min = 300;
-  const max = 850;
+  const max = 900;
   return ((score - min) / (max - min)) * 180;
 }

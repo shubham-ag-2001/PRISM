@@ -1,7 +1,7 @@
 /**
  * PRISM Score Dimensions
  * The 7 proprietary vectors used to compute a gig worker's PRISM score.
- * Each dimension is scored 300–850 and contributes a weighted share
+ * Each dimension is scored 300–900 and contributes a weighted share
  * to the composite score.
  */
 export const PRISM_DIMENSIONS = Object.freeze([
