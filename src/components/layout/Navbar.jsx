@@ -36,6 +36,8 @@ export default function Navbar() {
   const [mobileOpen,  setMobileOpen ] = useState(false);
   const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
+  const isLender = !!user?.role?.toUpperCase?.()?.includes('LENDER');
+
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -85,7 +87,12 @@ export default function Navbar() {
           <NavLink to={ROUTES.HOME} className={({ isActive }) => `navbar__link ${isActive ? 'navbar__link--active' : ''}`} end>
             Home
           </NavLink>
-          {isAuthenticated && (
+          {isAuthenticated && isLender && (
+            <NavLink to={ROUTES.LENDER_DASHBOARD} className={({ isActive }) => `navbar__link ${isActive ? 'navbar__link--active' : ''}`}>
+              Lender Portal
+            </NavLink>
+          )}
+          {isAuthenticated && !isLender && (
             <>
               <NavLink to={ROUTES.DASHBOARD} className={({ isActive }) => `navbar__link ${isActive ? 'navbar__link--active' : ''}`}>
                 Dashboard
@@ -104,9 +111,14 @@ export default function Navbar() {
             <>
               <div className="navbar__user-chip">
                 <span className="navbar__user-avatar" aria-hidden="true">
-                  {user?.fullName?.[0]?.toUpperCase() ?? '?'}
+                  {isLender ? '🏦' : (user?.fullName?.[0]?.toUpperCase() ?? '?')}
                 </span>
-                <span className="navbar__user-name">{user?.fullName?.split(' ')[0]}</span>
+                <span className="navbar__user-name">
+                  {isLender
+                    ? `+91 ${user?.phone ?? ''}`
+                    : (user?.fullName?.split(' ')[0] ?? user?.phone)
+                  }
+                </span>
               </div>
               <button id="nav-logout-btn" className="btn btn--ghost btn--sm" onClick={handleLogout}>
                 Sign out
@@ -143,7 +155,10 @@ export default function Navbar() {
       >
         <nav className="navbar__mobile-links">
           <Link to={ROUTES.HOME} className="navbar__mobile-link" onClick={() => setMobileOpen(false)}>Home</Link>
-          {isAuthenticated && (
+          {isAuthenticated && isLender && (
+            <Link to={ROUTES.LENDER_DASHBOARD} className="navbar__mobile-link" onClick={() => setMobileOpen(false)}>Lender Portal</Link>
+          )}
+          {isAuthenticated && !isLender && (
             <>
               <Link to={ROUTES.DASHBOARD} className="navbar__mobile-link" onClick={() => setMobileOpen(false)}>Dashboard</Link>
               <Link to={ROUTES.RECOMMENDATIONS} className="navbar__mobile-link" onClick={() => setMobileOpen(false)}>My Recommendations</Link>

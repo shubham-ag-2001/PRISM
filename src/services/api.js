@@ -7,6 +7,8 @@
  * @module services/api
  */
 
+import { storage } from '../utils/storage';
+
 /** Base URL — read from Vite env, falls back to empty string (same origin). */
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
 
@@ -37,25 +39,63 @@ export async function request(endpoint, options = {}) {
   };
 
   // Attach auth token if present
-  const token = localStorage.getItem('prism_token');
+  const token = storage.get('token');
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const response = await fetch(url, { ...options, headers });
+  let response = await fetch(url, { ...options, headers });
+
+  // Handle Token Refresh for Lender
+  if (response.status === 401 && !options._retry) {
+    const refreshToken = storage.get('refresh_token');
+    if (refreshToken) {
+      try {
+        const refreshResponse = await fetch(`${API_BASE_URL}/auth/token/refresh`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ refreshToken })
+        });
+        
+        if (refreshResponse.ok) {
+          const { data } = await refreshResponse.json();
+          const { accessToken, refreshToken: newRefreshToken, role, userId, phone, ...rest } = data;
+          
+          storage.set('token', accessToken);
+          storage.set('refresh_token', newRefreshToken);
+          storage.set('user', { id: userId, phone, role, ...rest });
+
+          // Retry original request
+          const retryHeaders = { ...headers, 'Authorization': `Bearer ${accessToken}` };
+          response = await fetch(url, { ...options, headers: retryHeaders, _retry: true });
+        }
+      } catch (err) {
+        // Refresh failed, continue to throw 401
+      }
+    }
+  }
 
   if (!response.ok) {
     let message = `HTTP ${response.status}`;
+    let errorCode = null;
     try {
       const body = await response.json();
-      message = body?.message ?? message;
+      // PRISM API error shape: { error: { code: '...', message: '...' } }
+      // or flat: { message: '...' }
+      message = body?.error?.message ?? body?.message ?? message;
+      errorCode = body?.error?.code ?? body?.code ?? null;
+      if (errorCode && !message.includes(errorCode)) {
+        message = errorCode === message ? message : `${errorCode}: ${message}`;
+      }
     } catch {
       // Non-JSON error body — use default message
     }
     const err = new Error(message);
     err.status = response.status;
+    err.code = errorCode;
     throw err;
   }
+
 
   return response.json();
 }

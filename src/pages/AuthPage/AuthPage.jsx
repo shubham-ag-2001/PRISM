@@ -40,13 +40,13 @@ function DemoHintBanner({ onFill }) {
 // Login Form
 // ─────────────────────────────────────────────────────────────
 function LoginForm({ onSwitch }) {
-  const { login }  = useAuth();
-  const navigate   = useNavigate();
-  const location   = useLocation();
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
 
-  const [values,  setValues ] = useState({ email: '', password: '' });
-  const [errors,  setErrors ] = useState({});
-  const [apiErr,  setApiErr ] = useState('');
+  const [values, setValues] = useState({ email: '', password: '' });
+  const [errors, setErrors] = useState({});
+  const [apiErr, setApiErr] = useState('');
   const [loading, setLoading] = useState(false);
 
   const from = location.state?.from?.pathname ?? ROUTES.DASHBOARD;
@@ -131,11 +131,11 @@ function LoginForm({ onSwitch }) {
 // ─────────────────────────────────────────────────────────────
 function RegisterForm({ onSwitch }) {
   const { register } = useAuth();
-  const navigate     = useNavigate();
+  const navigate = useNavigate();
 
-  const [values,  setValues ] = useState({ fullName: '', email: '', phone: '', password: '' });
-  const [errors,  setErrors ] = useState({});
-  const [apiErr,  setApiErr ] = useState('');
+  const [values, setValues] = useState({ fullName: '', email: '', phone: '', password: '' });
+  const [errors, setErrors] = useState({});
+  const [apiErr, setApiErr] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
@@ -229,19 +229,166 @@ function RegisterForm({ onSwitch }) {
 }
 
 // ─────────────────────────────────────────────────────────────
+// Role Selection
+// ─────────────────────────────────────────────────────────────
+function RoleSelection({ onSelectRole }) {
+  return (
+    <div className="auth-form" style={{ animation: 'fade-in 0.3s ease-out' }}>
+      <h2 className="auth-form__title">How would you like to continue?</h2>
+      <p className="auth-form__sub">Select your account type to proceed.</p>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: '2rem' }}>
+        <button
+          type="button"
+          onClick={() => onSelectRole('gig_worker')}
+          style={{ display: 'flex', alignItems: 'center', padding: '1.5rem', border: '1px solid var(--clr-border)', borderRadius: '12px', background: 'var(--clr-bg-card)', cursor: 'pointer', textAlign: 'left', transition: 'all 0.2s ease', color: 'inherit' }}
+          onMouseOver={(e) => e.currentTarget.style.borderColor = 'var(--clr-primary)'}
+          onMouseOut={(e) => e.currentTarget.style.borderColor = 'var(--clr-border)'}
+        >
+          <span style={{ fontSize: '2rem', marginRight: '1rem' }}>🧑‍💻</span>
+          <div>
+            <div style={{ fontWeight: '600', fontSize: '1.1rem', color: 'var(--clr-text-main)' }}>I am a Borrower</div>
+            <div style={{ fontSize: '0.85rem', color: 'var(--clr-text-muted)', marginTop: '0.2rem' }}>Check my score and apply for loans</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onSelectRole('lender')}
+          style={{ display: 'flex', alignItems: 'center', padding: '1.5rem', border: '1px solid var(--clr-border)', borderRadius: '12px', background: 'var(--clr-bg-card)', cursor: 'pointer', textAlign: 'left', transition: 'all 0.2s ease', color: 'inherit' }}
+          onMouseOver={(e) => e.currentTarget.style.borderColor = 'var(--clr-primary)'}
+          onMouseOut={(e) => e.currentTarget.style.borderColor = 'var(--clr-border)'}
+        >
+          <span style={{ fontSize: '2rem', marginRight: '1rem' }}>🏦</span>
+          <div>
+            <div style={{ fontWeight: '600', fontSize: '1.1rem', color: 'var(--clr-text-main)' }}>I am a Lender / Partner</div>
+            <div style={{ fontSize: '0.85rem', color: 'var(--clr-text-muted)', marginTop: '0.2rem' }}>Review applicants and check scores</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Lender Auth Form (OTP)
+// ─────────────────────────────────────────────────────────────
+function LenderAuthForm({ onBack }) {
+  const { sendLenderOtp, verifyLenderOtp } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const [step, setStep] = useState('SEND'); // 'SEND' | 'VERIFY'
+  const [phone, setPhone] = useState('');
+  const [otp, setOtp] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const from = location.state?.from?.pathname ?? ROUTES.LENDER_DASHBOARD;
+
+  const handleSendOtp = async (e) => {
+    e.preventDefault();
+    if (!phone || phone.length !== 10) {
+      setError('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+    setError('');
+    setLoading(true);
+    try {
+      await sendLenderOtp(phone);
+      setStep('VERIFY');
+    } catch (err) {
+      setError(err.message ?? 'Failed to send OTP.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    if (!otp || otp.length < 4) {
+      setError('Please enter a valid OTP.');
+      return;
+    }
+    setError('');
+    setLoading(true);
+    try {
+      await verifyLenderOtp(phone, otp);
+      navigate(from, { replace: true });
+    } catch (err) {
+      setError(err.message ?? 'Invalid OTP.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="auth-form" style={{ animation: 'fade-in 0.3s ease-out' }}>
+      <button type="button" className="auth-back-link" style={{ marginBottom: '1rem', padding: 0 }} onClick={onBack}>← Change Role</button>
+      <h2 className="auth-form__title">Lender Portal</h2>
+      <p className="auth-form__sub">
+        {step === 'SEND' ? 'Enter your registered mobile number to receive an OTP.' : `Enter the OTP sent to +91 ${phone}`}
+      </p>
+
+      {error && <div className="auth-api-error" role="alert">{error}</div>}
+
+      {step === 'SEND' ? (
+        <form onSubmit={handleSendOtp} noValidate>
+          <div className="form-field">
+            <label htmlFor="lender-phone" className="form-label">Mobile number</label>
+            <div className="form-input-group">
+              <span className="form-input-prefix">🇮🇳 +91</span>
+              <input id="lender-phone" name="phone" type="tel"
+                className={`form-input form-input--prefixed ${error ? 'form-input--error' : ''}`}
+                placeholder="9000000001" value={phone}
+                onChange={(e) => { setPhone(e.target.value); setError(''); }} maxLength={10} />
+            </div>
+          </div>
+          <button type="submit" className="btn btn--primary btn--full btn--lg" disabled={loading}>
+            {loading ? <><Spinner size="sm" color="#050b18" /><span>Sending...</span></> : <span>Send OTP</span>}
+          </button>
+        </form>
+      ) : (
+        <form onSubmit={handleVerifyOtp} noValidate>
+          <div className="form-field">
+            <label htmlFor="lender-otp" className="form-label">One-Time Password</label>
+            <input id="lender-otp" name="otp" type="text"
+              className={`form-input ${error ? 'form-input--error' : ''}`}
+              placeholder="123456" value={otp}
+              onChange={(e) => { setOtp(e.target.value); setError(''); }} maxLength={6} />
+          </div>
+          <button type="submit" className="btn btn--primary btn--full btn--lg" disabled={loading}>
+            {loading ? <><Spinner size="sm" color="#050b18" /><span>Verifying...</span></> : <span>Verify & Login</span>}
+          </button>
+          <p className="auth-form__switch" style={{ marginTop: '1rem' }}>
+            Didn't receive code?{' '}
+            <button type="button" className="auth-form__switch-btn" onClick={handleSendOtp} disabled={loading}>Resend OTP</button>
+          </p>
+        </form>
+      )}
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
 // Auth Page
 // ─────────────────────────────────────────────────────────────
 export default function AuthPage() {
-  const { isAuthenticated } = useAuth();
-  const navigate            = useNavigate();
-  const location            = useLocation();
-  const searchParams        = new URLSearchParams(location.search);
-  const initialMode         = searchParams.get('mode') === 'register' ? 'register' : 'login';
-  const [mode, setMode]     = useState(initialMode);
+  const { isAuthenticated, user } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const searchParams = new URLSearchParams(location.search);
+  const initialMode = searchParams.get('mode') === 'register' ? 'register' : 'login';
+  const [mode, setMode] = useState(initialMode);
+  const [role, setRole] = useState(null);
 
   useEffect(() => {
-    if (isAuthenticated) navigate(ROUTES.DASHBOARD, { replace: true });
-  }, [isAuthenticated, navigate]);
+    if (isAuthenticated) {
+      // Route lenders to the lender portal, everyone else to the user dashboard
+      const isLender = user?.role?.toUpperCase?.()?.includes('LENDER');
+      navigate(isLender ? ROUTES.LENDER_DASHBOARD : ROUTES.DASHBOARD, { replace: true });
+    }
+  }, [isAuthenticated, navigate, user]);
 
   return (
     <div className="auth-page">
@@ -288,12 +435,12 @@ export default function AuthPage() {
           </div>
 
           <div className="auth-panel__score-preview glass-card">
-            <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'0.75rem' }}>
-              <span style={{ fontSize:'0.78rem', color:'var(--clr-text-muted)', fontWeight:600 }}>Demo PRISM Score</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+              <span style={{ fontSize: '0.78rem', color: 'var(--clr-text-muted)', fontWeight: 600 }}>Demo PRISM Score</span>
               <span className="badge badge--cyan">Very Good</span>
             </div>
-            <div style={{ fontSize:'2.5rem', fontWeight:900, letterSpacing:'-0.03em' }} className="gradient-text">751</div>
-            <div style={{ fontSize:'0.72rem', color:'var(--clr-text-muted)', marginTop:'0.3rem' }}>
+            <div style={{ fontSize: '2.5rem', fontWeight: 900, letterSpacing: '-0.03em' }} className="gradient-text">751</div>
+            <div style={{ fontSize: '0.72rem', color: 'var(--clr-text-muted)', marginTop: '0.3rem' }}>
               Ramesh Kumar · Swiggy Delivery Partner
             </div>
           </div>
@@ -303,25 +450,37 @@ export default function AuthPage() {
       {/* Right: Auth form */}
       <div className="auth-form-panel">
         <div className="auth-form-panel__inner">
-          <div className="auth-tabs" role="tablist">
-            <button id="tab-login" role="tab" aria-selected={mode === 'login'}
-              className={`auth-tab ${mode === 'login' ? 'auth-tab--active' : ''}`}
-              onClick={() => setMode('login')}>
-              Sign In
-            </button>
-            <button id="tab-register" role="tab" aria-selected={mode === 'register'}
-              className={`auth-tab ${mode === 'register' ? 'auth-tab--active' : ''}`}
-              onClick={() => setMode('register')}>
-              Create Account
-            </button>
-          </div>
+          {role === null ? (
+            <>
+              <RoleSelection onSelectRole={setRole} />
+              <Link to={ROUTES.HOME} className="auth-back-link" style={{ marginTop: '2rem' }}>← Back to home</Link>
+            </>
+          ) : role === 'gig_worker' ? (
+            <div style={{ animation: 'fade-in 0.3s ease-out' }}>
+              <div style={{ marginBottom: '1.5rem' }}>
+                <button type="button" className="auth-back-link" style={{ padding: 0 }} onClick={() => setRole(null)}>← Change Role</button>
+              </div>
+              <div className="auth-tabs" role="tablist">
+                <button id="tab-login" role="tab" aria-selected={mode === 'login'}
+                  className={`auth-tab ${mode === 'login' ? 'auth-tab--active' : ''}`}
+                  onClick={() => setMode('login')}>
+                  Sign In
+                </button>
+                <button id="tab-register" role="tab" aria-selected={mode === 'register'}
+                  className={`auth-tab ${mode === 'register' ? 'auth-tab--active' : ''}`}
+                  onClick={() => setMode('register')}>
+                  Create Account
+                </button>
+              </div>
 
-          {mode === 'login'
-            ? <LoginForm    onSwitch={() => setMode('register')} />
-            : <RegisterForm onSwitch={() => setMode('login')} />
-          }
-
-          <Link to={ROUTES.HOME} className="auth-back-link">← Back to home</Link>
+              {mode === 'login'
+                ? <LoginForm onSwitch={() => setMode('register')} />
+                : <RegisterForm onSwitch={() => setMode('login')} />
+              }
+            </div>
+          ) : (
+            <LenderAuthForm onBack={() => setRole(null)} />
+          )}
         </div>
       </div>
     </div>
