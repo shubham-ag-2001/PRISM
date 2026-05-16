@@ -7,7 +7,7 @@
  * @module services/prismService
  */
 
-import { delay } from './api';
+import { delay, api } from './api';
 import { PRISM_DIMENSIONS } from '../constants/prismDimensions';
 import { DEMO_CREDENTIALS, DEMO_SCORE_RESULT } from '../constants/demoData';
 import { storage } from '../utils/storage';
@@ -172,4 +172,14 @@ export function getCachedScore() {
  */
 export function clearCachedScore() {
   storage.remove(SCORE_KEY);
+}
+
+/**
+ * Lookup Gig Worker Score for Lenders
+ * @param {string} phone
+ * @returns {Promise<any>}
+ */
+export async function lookupGigWorkerScore(phone) {
+  const response = await api.get(`/lender/users/${phone}/score`);
+  return response.data;
 }

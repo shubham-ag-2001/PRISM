@@ -8,6 +8,7 @@ import LandingPage from './pages/LandingPage/LandingPage';
 import AuthPage from './pages/AuthPage/AuthPage';
 import DashboardPage from './pages/DashboardPage/DashboardPage';
 import RecommendationsPage from './pages/RecommendationsPage/RecommendationsPage';
+import LenderDashboardPage from './pages/LenderDashboardPage/LenderDashboardPage';
 
 /**
  * App — Root component.
@@ -56,6 +57,14 @@ function AppRoutes() {
             element={
               <ProtectedRoute>
                 <RecommendationsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path={ROUTES.LENDER_DASHBOARD}
+            element={
+              <ProtectedRoute>
+                <LenderDashboardPage />
               </ProtectedRoute>
             }
           />

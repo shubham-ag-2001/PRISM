@@ -8,7 +8,7 @@
  * @module services/authService
  */
 
-import { delay } from './api';
+import { delay, api } from './api';
 import { storage } from '../utils/storage';
 import { DEMO_CREDENTIALS, DEMO_USER, DEMO_SCORE_RESULT } from '../constants/demoData';
 
@@ -170,7 +170,9 @@ export function logout() {
   storage.remove(TOKEN_KEY);
   storage.remove(USER_KEY);
   storage.remove(SCORE_KEY);
+  storage.remove('refresh_token');
 }
+
 
 /**
  * Return the currently authenticated user from local storage.
@@ -182,4 +184,62 @@ export function getCurrentSession() {
     token: storage.get(TOKEN_KEY),
     user:  storage.get(USER_KEY),
   };
+}
+
+/**
+ * Send OTP for Lender Login
+ * @param {string} phone
+ * @returns {Promise<any>}
+ */
+export async function sendLenderOtp(phone) {
+  const response = await api.post('/auth/otp/send', { phone });
+  return response.data;
+}
+
+/**
+ * Verify OTP for Lender Login
+ * @param {string} phone
+ * @param {string} otp
+ * @returns {Promise<AuthResponse>}
+ */
+export async function verifyLenderOtp(phone, otp) {
+  const response = await api.post('/auth/otp/verify', { phone, otp });
+  const { accessToken, refreshToken, role, userId, ...rest } = response.data;
+  
+  const token = accessToken;
+  const user = {
+    id: userId,
+    phone,
+    role,
+    ...rest
+  };
+  
+  storage.set(TOKEN_KEY, token);
+  storage.set('refresh_token', refreshToken);
+  storage.set(USER_KEY, user);
+  
+  return { token, user };
+}
+
+/**
+ * Refresh Lender Token
+ * @param {string} refreshToken
+ * @returns {Promise<AuthResponse>}
+ */
+export async function refreshLenderToken(refreshToken) {
+  const response = await api.post('/auth/token/refresh', { refreshToken });
+  const { accessToken, refreshToken: newRefreshToken, role, userId, phone, ...rest } = response.data;
+  const token = accessToken;
+  const user = {
+    id: userId,
+    phone,
+    role,
+    ...rest
+  };
+  
+  storage.set(TOKEN_KEY, token);
+  storage.set('refresh_token', newRefreshToken);
+  storage.set(USER_KEY, user);
+  
+  return { token, user };
 }

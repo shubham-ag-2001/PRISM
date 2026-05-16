@@ -4,6 +4,8 @@ import {
   register as svcRegister,
   logout as svcLogout,
   getCurrentSession,
+  sendLenderOtp as svcSendLenderOtp,
+  verifyLenderOtp as svcVerifyLenderOtp,
 } from '../services/authService';
 import { clearCachedScore } from '../services/prismService';
 
@@ -60,6 +62,16 @@ export function AuthProvider({ children }) {
     setToken(null);
   }, []);
 
+  const sendLenderOtp = useCallback(async (phone) => {
+    return await svcSendLenderOtp(phone);
+  }, []);
+
+  const verifyLenderOtp = useCallback(async (phone, otp) => {
+    const { user: u, token: t } = await svcVerifyLenderOtp(phone, otp);
+    setUser(u);
+    setToken(t);
+  }, []);
+
   const value = {
     user,
     token,
@@ -68,6 +80,8 @@ export function AuthProvider({ children }) {
     login,
     register,
     logout,
+    sendLenderOtp,
+    verifyLenderOtp,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -88,7 +102,9 @@ export function AuthProvider({ children }) {
  *   loading: boolean,
  *   login: Function,
  *   register: Function,
- *   logout: Function
+ *   logout: Function,
+ *   sendLenderOtp: Function,
+ *   verifyLenderOtp: Function
  * }}
  */
 export function useAuth() {
