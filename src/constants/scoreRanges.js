@@ -1,5 +1,5 @@
 /**
- * PRISM Score range definitions (300–850, same scale as CIBIL).
+ * PRISM Score range definitions (300–900).
  * Each tier defines its visual treatment and label.
  */
 export const SCORE_RANGES = Object.freeze([
@@ -7,7 +7,7 @@ export const SCORE_RANGES = Object.freeze([
     id:       'exceptional',
     label:    'Exceptional',
     min:      750,
-    max:      850,
+    max:      900,
     color:    '#00d68f',
     gradient: 'linear-gradient(135deg, #00d68f, #00f5a9)',
     cssVar:   '--score-exceptional',
@@ -68,11 +68,11 @@ export function getScoreRange(score) {
 }
 
 /**
- * Maps score (300–850) to a 0–180° gauge angle.
+ * Maps score (300–900) to a 0–180° gauge angle.
  * @param {number} score
  * @returns {number}
  */
 export function scoreToAngle(score) {
-  const clamped = Math.max(300, Math.min(850, score));
-  return ((clamped - 300) / 550) * 180;
+  const clamped = Math.max(300, Math.min(900, score));
+  return ((clamped - 300) / 600) * 180;
 }

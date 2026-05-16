@@ -7,12 +7,13 @@
  * @module services/prismService
  */
 
-import { delay } from './api';
+import { delay, api } from './api';
 import { PRISM_DIMENSIONS } from '../constants/prismDimensions';
+import { DEMO_CREDENTIALS, DEMO_SCORE_RESULT } from '../constants/demoData';
 import { storage } from '../utils/storage';
 
-/** Storage keys */
-const SCORE_KEY = 'prism_score_result';
+/** Storage key — must match the key used in authService for the demo pre-seed */
+const SCORE_KEY = 'score_result';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -29,7 +30,7 @@ const SCORE_KEY = 'prism_score_result';
  * @typedef {Object} DimensionScore
  * @property {string} id
  * @property {string} label
- * @property {number} score       - 300–850
+ * @property {number} score       - 300–900
  * @property {number} weight
  * @property {string} color
  * @property {string} description
@@ -37,7 +38,7 @@ const SCORE_KEY = 'prism_score_result';
 
 /**
  * @typedef {Object} PrismScoreResult
- * @property {number}           compositeScore  - Final PRISM score (300–850)
+ * @property {number}           compositeScore  - Final PRISM score (300–900)
  * @property {DimensionScore[]} dimensions      - Per-dimension breakdown
  * @property {string}           fetchedAt        - ISO timestamp
  * @property {string}           nextRefreshAt    - ISO timestamp (30 days later)
@@ -51,8 +52,7 @@ const SCORE_KEY = 'prism_score_result';
 // ---------------------------------------------------------------------------
 
 function weightedAverage(scores) {
-  let total = 0;
-  let weightSum = 0;
+  let total = 0, weightSum = 0;
   scores.forEach(({ score, weight }) => {
     total     += score * weight;
     weightSum += weight;
@@ -61,21 +61,19 @@ function weightedAverage(scores) {
 }
 
 /**
- * Generates deterministic mock dimension scores based on PAN input,
- * so the same PAN always returns the same score in the demo.
+ * Deterministic mock dimensions based on PAN seed.
+ * Same PAN always yields the same score (useful for non-demo testing).
  * @param {string} pan
  * @returns {DimensionScore[]}
  */
 function generateMockDimensions(pan) {
-  // Simple deterministic seed from PAN characters
   const seed = pan.split('').reduce((acc, c) => acc + c.charCodeAt(0), 0);
 
   return PRISM_DIMENSIONS.map((dim, i) => {
-    // Pseudo-random score between 520–820 seeded by PAN + dimension index
     const range = 300;
     const base  = 520;
     const hash  = (seed * (i + 3)) % range;
-    const score = Math.min(850, base + hash);
+    const score = Math.min(900, base + hash);
 
     return {
       id:          dim.id,
@@ -91,6 +89,14 @@ function generateMockDimensions(pan) {
   });
 }
 
+/** Returns true if the payload belongs to the demo account. */
+function isDemoFetch(payload) {
+  return (
+    payload.pan?.toUpperCase() === DEMO_CREDENTIALS.pan.toUpperCase() ||
+    payload.phone === DEMO_CREDENTIALS.phone
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Public API
 // ---------------------------------------------------------------------------
@@ -98,36 +104,54 @@ function generateMockDimensions(pan) {
 /**
  * Fetch the PRISM score for the given KYC inputs.
  *
+ * For the demo user (detected via PAN or phone), returns the fixed
+ * DEMO_SCORE_RESULT (score 751) without any randomness.
+ *
  * @param {ScoreFetchPayload} payload
  * @returns {Promise<PrismScoreResult>}
  */
 export async function fetchPrismScore(payload) {
-  // ── MOCK ──────────────────────────────────────────────────
+  // ── DEMO fast-path ─────────────────────────────────────────
+  if (isDemoFetch(payload)) {
+    await delay(2000); // realistic loading feel
+
+    const result = {
+      ...DEMO_SCORE_RESULT,
+      // Update the timestamps to "now" so it feels freshly fetched
+      fetchedAt:    new Date().toISOString(),
+      nextRefreshAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+      meta: {
+        pan:          payload.pan.toUpperCase(),
+        aadhaarLast4: payload.aadhaar.slice(-4),
+        phone:        payload.phone,
+      },
+    };
+
+    storage.set(SCORE_KEY, result);
+    return result;
+  }
+
+  // ── STANDARD MOCK ──────────────────────────────────────────
   await delay(2400); // simulate bureau fetching
 
-  const dimensions    = generateMockDimensions(payload.pan);
+  const dimensions     = generateMockDimensions(payload.pan);
   const compositeScore = weightedAverage(
     dimensions.map((d) => ({ score: d.score, weight: d.weight })),
   );
 
-  const fetchedAt     = new Date().toISOString();
-  const nextRefreshAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
-
   const result = {
     compositeScore,
     dimensions,
-    fetchedAt,
-    nextRefreshAt,
+    fetchedAt:    new Date().toISOString(),
+    nextRefreshAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
     meta: {
-      pan:           payload.pan,
-      aadhaarLast4:  payload.aadhaar.slice(-4),
-      phone:         payload.phone,
+      pan:          payload.pan.toUpperCase(),
+      aadhaarLast4: payload.aadhaar.slice(-4),
+      phone:        payload.phone,
     },
   };
 
-  // Cache result so recommendations page can access it
   storage.set(SCORE_KEY, result);
-
   return result;
   // ── REAL API ───────────────────────────────────────────────
   // const result = await api.post('/prism/fetch-score', payload);
@@ -136,7 +160,7 @@ export async function fetchPrismScore(payload) {
 }
 
 /**
- * Return the last cached PRISM score result, if any.
+ * Return the last cached PRISM score result.
  * @returns {PrismScoreResult|null}
  */
 export function getCachedScore() {
@@ -144,8 +168,18 @@ export function getCachedScore() {
 }
 
 /**
- * Clear the cached score (e.g. on logout).
+ * Clear cached score (e.g. on logout or re-fetch).
  */
 export function clearCachedScore() {
   storage.remove(SCORE_KEY);
+}
+
+/**
+ * Lookup Gig Worker Score for Lenders
+ * @param {string} phone
+ * @returns {Promise<any>}
+ */
+export async function lookupGigWorkerScore(phone) {
+  const response = await api.get(`/lender/users/${phone}/score`);
+  return response.data;
 }

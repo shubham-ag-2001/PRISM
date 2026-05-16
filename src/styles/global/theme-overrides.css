@@ -1,0 +1,207 @@
+/* ============================================================
+   Theme Component Overrides
+   ─────────────────────────────────────────────────────────────
+   Only [data-theme="light"] rules live here.
+   Dark mode is the default (:root) — nothing to override.
+   Import AFTER utilities.css so specificity wins.
+   ============================================================ */
+
+/* PRISM logo inner polygon — dark fill by default, light override */
+.prism-logo-inner { fill: rgba(5, 11, 24, 0.75); }
+[data-theme="light"] .prism-logo-inner { fill: #f0f4f8; }
+
+
+/* ── Smooth transition on theme switch ───────────────────────── */
+body {
+  transition: background-color 0.35s ease, color 0.2s ease;
+}
+
+/* ── Theme toggle button (in Navbar) ─────────────────────────── */
+.theme-toggle {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+  background: var(--clr-bg-card);
+  border: 1px solid var(--clr-border);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+  transition: border-color var(--duration-base), box-shadow var(--duration-base), transform var(--duration-base);
+}
+
+.theme-toggle:hover {
+  border-color: var(--clr-emerald);
+  box-shadow: 0 0 0 3px var(--glow-emerald);
+  transform: scale(1.08);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--clr-emerald);
+  outline-offset: 2px;
+}
+
+/* Icons — slide in/out based on current theme */
+.theme-toggle__icon {
+  position: absolute;
+  font-size: 0.95rem;
+  line-height: 1;
+  transition: transform 0.4s var(--ease), opacity 0.3s;
+}
+
+/* Dark mode (default): show moon, hide sun */
+.theme-toggle__icon--sun  { transform: rotate(-90deg) scale(0.5); opacity: 0; }
+.theme-toggle__icon--moon { transform: rotate(0deg)   scale(1);   opacity: 1; }
+
+/* Light mode: show sun, hide moon */
+[data-theme="light"] .theme-toggle__icon--sun  { transform: rotate(0deg) scale(1);    opacity: 1; }
+[data-theme="light"] .theme-toggle__icon--moon { transform: rotate(90deg) scale(0.5); opacity: 0; }
+
+/* Mobile theme row */
+.navbar__mobile-theme {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.5rem;
+}
+
+.navbar__mobile-theme-label {
+  font-size: var(--text-sm);
+  font-weight: var(--fw-medium);
+  color: var(--clr-text-muted);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   LIGHT MODE OVERRIDES
+   These fix elements that use hardcoded dark colors in their CSS.
+   All rules are scoped to [data-theme="light"] so dark mode
+   is COMPLETELY unaffected.
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── Body background ─────────────────────────────────────────── */
+[data-theme="light"] body {
+  background: var(--clr-bg-primary);
+  color: var(--clr-text-primary);
+}
+
+/* ── Navbar ──────────────────────────────────────────────────── */
+[data-theme="light"] .navbar--scrolled {
+  background: rgba(240, 244, 248, 0.92) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.07) !important;
+}
+
+[data-theme="light"] .navbar__mobile {
+  background: rgba(240, 244, 248, 0.98) !important;
+  border-bottom-color: rgba(15, 23, 42, 0.09) !important;
+}
+
+[data-theme="light"] .navbar__logo-name {
+  background: linear-gradient(135deg, #0f172a, #334155);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+[data-theme="light"] .navbar__link:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="light"] .navbar__link--active {
+  background: rgba(0, 168, 110, 0.10);
+}
+
+/* ── PRISM logo inner polygon ────────────────────────────────── */
+/* The inner polygon uses bg-color to create the prism cutout.   */
+/* .prism-logo-inner class set on the SVG polygon in Navbar.jsx  */
+[data-theme="light"] .prism-logo-inner {
+  fill: #f0f4f8;
+}
+
+/* ── Glass cards ─────────────────────────────────────────────── */
+[data-theme="light"] .glass-card {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(15, 23, 42, 0.09);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.07), 0 1px 4px rgba(0,0,0,0.04);
+}
+
+[data-theme="light"] .glass-card:hover {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(0, 168, 110, 0.25);
+}
+
+/* ── Landing: float chips (hardcoded dark bg) ────────────────── */
+[data-theme="light"] .lp-float-chip {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(15, 23, 42, 0.09);
+  color: var(--clr-text-primary);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.09);
+}
+
+/* ── Landing: grid background ────────────────────────────────── */
+[data-theme="light"] .lp-grid-bg {
+  background-image:
+    linear-gradient(rgba(0, 168, 110, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 168, 110, 0.07) 1px, transparent 1px);
+}
+
+/* ── Landing: score showcase card ────────────────────────────── */
+[data-theme="light"] .lp-score-showcase {
+  background: rgba(255, 255, 255, 0.95) !important;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.10) !important;
+}
+
+/* ── Footer logo name ────────────────────────────────────────── */
+[data-theme="light"] .lp-footer__logo-name {
+  background: linear-gradient(135deg, #0f172a, #334155);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+[data-theme="light"] .lp-footer {
+  background: var(--clr-bg-secondary);
+}
+
+[data-theme="light"] .lp-footer__bottom {
+  background: var(--clr-bg-secondary);
+}
+
+/* ── Auth panel (left decorative half) ───────────────────────── */
+[data-theme="light"] .auth-panel {
+  background: var(--clr-bg-secondary);
+}
+
+[data-theme="light"] .auth-panel__logo-name {
+  background: linear-gradient(135deg, #0f172a, #334155);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+[data-theme="light"] .auth-form-panel {
+  background: var(--clr-bg-primary);
+}
+
+/* ── Scrollbar (light mode) ──────────────────────────────────── */
+[data-theme="light"] ::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+}
+
+[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+/* ── Buttons: ghost on light needs border ────────────────────── */
+[data-theme="light"] .btn--ghost {
+  color: var(--clr-text-secondary);
+  border: 1px solid var(--clr-border);
+}
+
+[data-theme="light"] .btn--ghost:hover {
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--clr-text-primary);
+}

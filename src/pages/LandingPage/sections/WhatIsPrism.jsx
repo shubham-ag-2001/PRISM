@@ -20,7 +20,7 @@ export default function WhatIsPrism() {
             credit bureaus like CIBIL because they have no loan repayment history.
           </p>
           <p className="reveal reveal-delay-3" style={{ color: 'var(--clr-text-secondary)', lineHeight: 1.8 }}>
-            PRISM solves this by computing a <strong style={{ color: 'var(--clr-text-primary)' }}>300–850 credit score</strong> from
+            PRISM solves this by computing a <strong style={{ color: 'var(--clr-text-primary)' }}>300–900 credit score</strong> from
             7 alternative financial dimensions — income patterns, gig activity, spending behaviour, and more.
             It is not a replacement for CIBIL; it is the credential that gets you there.
           </p>
@@ -50,7 +50,7 @@ export default function WhatIsPrism() {
                 ['Target audience',    'Gig workers',          'Salaried / loan holders'],
                 ['Data source',        'Gig platforms + UPI',  'Banks & lenders'],
                 ['Loan history needed','No',                   'Yes'],
-                ['Score range',        '300 – 850',            '300 – 900'],
+                ['Score range',        '300 – 900',            '300 – 900'],
                 ['Refresh frequency',  '30 days',              '45 days'],
                 ['Free to check',      'Yes',                  'Yes (1/yr)'],
               ].map(([feat, prism, cibil]) => (

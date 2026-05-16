@@ -1,8 +1,25 @@
 import { useState, useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { ROUTES } from '../../constants/routes';
 import '../../styles/components/Navbar.css';
+
+function ThemeToggle() {
+  const { isDark, toggleTheme } = useTheme();
+  return (
+    <button
+      id="theme-toggle-btn"
+      className="theme-toggle"
+      onClick={toggleTheme}
+      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={isDark ? 'Light mode' : 'Dark mode'}
+    >
+      <span className="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true">☀️</span>
+      <span className="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true">🌙</span>
+    </button>
+  );
+}
 
 const NAV_LINKS = [
   { label: 'Home',       to: ROUTES.HOME },
@@ -19,6 +36,8 @@ export default function Navbar() {
   const [mobileOpen,  setMobileOpen ] = useState(false);
   const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
+  const isLender = !!user?.role?.toUpperCase?.()?.includes('LENDER');
+
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -48,7 +67,7 @@ export default function Navbar() {
           <div className="navbar__logo-icon" aria-hidden="true">
             <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
               <polygon points="14,2 26,24 2,24" fill="url(#nav-prism-grad)" />
-              <polygon points="14,8 22,22 6,22" fill="rgba(5,11,24,0.75)" />
+              <polygon className="prism-logo-inner" points="14,8 22,22 6,22" />
               <defs>
                 <linearGradient id="nav-prism-grad" x1="0" y1="0" x2="1" y2="1">
                   <stop offset="0%" stopColor="#00d68f" />
@@ -68,7 +87,12 @@ export default function Navbar() {
           <NavLink to={ROUTES.HOME} className={({ isActive }) => `navbar__link ${isActive ? 'navbar__link--active' : ''}`} end>
             Home
           </NavLink>
-          {isAuthenticated && (
+          {isAuthenticated && isLender && (
+            <NavLink to={ROUTES.LENDER_DASHBOARD} className={({ isActive }) => `navbar__link ${isActive ? 'navbar__link--active' : ''}`}>
+              Lender Portal
+            </NavLink>
+          )}
+          {isAuthenticated && !isLender && (
             <>
               <NavLink to={ROUTES.DASHBOARD} className={({ isActive }) => `navbar__link ${isActive ? 'navbar__link--active' : ''}`}>
                 Dashboard
@@ -82,13 +106,19 @@ export default function Navbar() {
 
         {/* Desktop actions */}
         <div className="navbar__actions">
+          <ThemeToggle />
           {isAuthenticated ? (
             <>
               <div className="navbar__user-chip">
                 <span className="navbar__user-avatar" aria-hidden="true">
-                  {user?.fullName?.[0]?.toUpperCase() ?? '?'}
+                  {isLender ? '🏦' : (user?.fullName?.[0]?.toUpperCase() ?? '?')}
                 </span>
-                <span className="navbar__user-name">{user?.fullName?.split(' ')[0]}</span>
+                <span className="navbar__user-name">
+                  {isLender
+                    ? `+91 ${user?.phone ?? ''}`
+                    : (user?.fullName?.split(' ')[0] ?? user?.phone)
+                  }
+                </span>
               </div>
               <button id="nav-logout-btn" className="btn btn--ghost btn--sm" onClick={handleLogout}>
                 Sign out
@@ -125,12 +155,20 @@ export default function Navbar() {
       >
         <nav className="navbar__mobile-links">
           <Link to={ROUTES.HOME} className="navbar__mobile-link" onClick={() => setMobileOpen(false)}>Home</Link>
-          {isAuthenticated && (
+          {isAuthenticated && isLender && (
+            <Link to={ROUTES.LENDER_DASHBOARD} className="navbar__mobile-link" onClick={() => setMobileOpen(false)}>Lender Portal</Link>
+          )}
+          {isAuthenticated && !isLender && (
             <>
               <Link to={ROUTES.DASHBOARD} className="navbar__mobile-link" onClick={() => setMobileOpen(false)}>Dashboard</Link>
               <Link to={ROUTES.RECOMMENDATIONS} className="navbar__mobile-link" onClick={() => setMobileOpen(false)}>My Recommendations</Link>
             </>
           )}
+          <div className="navbar__mobile-divider" />
+          <div className="navbar__mobile-theme">
+            <span className="navbar__mobile-theme-label">Theme</span>
+            <ThemeToggle />
+          </div>
           <div className="navbar__mobile-divider" />
           {isAuthenticated ? (
             <button className="btn btn--secondary btn--full" onClick={handleLogout}>Sign out</button>

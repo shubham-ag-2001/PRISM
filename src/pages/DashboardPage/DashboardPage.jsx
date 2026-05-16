@@ -6,8 +6,22 @@ import { getScoreRange, scoreToAngle } from '../../constants/scoreRanges';
 import { PRISM_DIMENSIONS } from '../../constants/prismDimensions';
 import { validateScoreFetchForm } from '../../utils/validators';
 import { ROUTES } from '../../constants/routes';
+import { DEMO_CREDENTIALS } from '../../constants/demoData';
 import Spinner from '../../components/ui/Spinner';
 import '../../styles/pages/DashboardPage.css';
+
+// ─── Demo Mode Banner ────────────────────────────────────────
+function DemoModeBanner() {
+  return (
+    <div className="demo-banner" role="note">
+      <span className="demo-banner__icon" aria-hidden="true">🎯</span>
+      <div className="demo-banner__text">
+        <strong>Demo Mode</strong> — You are logged in as Ramesh Kumar (demo@prism.com).
+        KYC fields are pre-filled. Click <em>Fetch My PRISM Score</em> to see the full flow.
+      </div>
+    </div>
+  );
+}
 
 // ─── Score Gauge SVG ────────────────────────────────────────
 function PrismGauge({ score, color }) {
@@ -55,7 +69,7 @@ function PrismGauge({ score, color }) {
         <circle cx={cx} cy={cy} r="3.5" fill="var(--clr-bg-primary)"/>
         {/* Labels */}
         <text x="18"  y="148" fill="var(--clr-text-muted)" fontSize="10" fontFamily="Inter,sans-serif" fontWeight="500">300</text>
-        <text x="222" y="148" fill="var(--clr-text-muted)" fontSize="10" fontFamily="Inter,sans-serif" fontWeight="500">850</text>
+        <text x="222" y="148" fill="var(--clr-text-muted)" fontSize="10" fontFamily="Inter,sans-serif" fontWeight="500">900</text>
       </svg>
       <div className="dash-gauge__overlay">
         <div className="dash-gauge__score" style={{ color }}>{score}</div>
@@ -68,7 +82,7 @@ function PrismGauge({ score, color }) {
 
 // ─── Dimension Bar ─────────────────────────────────────────
 function DimensionBar({ dim }) {
-  const pct = Math.round(((dim.score - 300) / 550) * 100);
+  const pct = Math.round(((dim.score - 300) / 600) * 100);
   return (
     <div className="dim-bar">
       <div className="dim-bar__header">
@@ -87,11 +101,12 @@ function DimensionBar({ dim }) {
 function ScoreFetchForm({ onFetched }) {
   const { user }                = useAuth();
   const { fetch, loading, error } = usePrismScore();
+  const isDemo = user?.isDemo === true;
 
   const [values, setValues] = useState({
-    phone:   user?.phone ?? '',
-    aadhaar: '',
-    pan:     '',
+    phone:   isDemo ? DEMO_CREDENTIALS.phone   : (user?.phone ?? ''),
+    aadhaar: isDemo ? DEMO_CREDENTIALS.aadhaar : '',
+    pan:     isDemo ? DEMO_CREDENTIALS.pan      : '',
   });
   const [errors, setErrors] = useState({});
 
@@ -112,6 +127,7 @@ function ScoreFetchForm({ onFetched }) {
 
   return (
     <div className="fetch-panel glass-card">
+      {isDemo && <DemoModeBanner />}
       <div className="fetch-panel__header">
         <div className="fetch-panel__icon" aria-hidden="true">🪪</div>
         <div>
@@ -216,9 +232,14 @@ function ScoreResult({ result, onReFetch }) {
           <PrismGauge score={result.compositeScore} color={range.color} />
         </div>
         <div className="score-result__banner-right">
-          <span className="badge" style={{ background: `${range.color}18`, color: range.color, border: `1px solid ${range.color}33` }}>
-            {range.label}
-          </span>
+          <div style={{ display:'flex', gap:'0.5rem', alignItems:'center', flexWrap:'wrap' }}>
+            <span className="badge" style={{ background: `${range.color}18`, color: range.color, border: `1px solid ${range.color}33` }}>
+              {range.label}
+            </span>
+            {result.meta?.pan === DEMO_CREDENTIALS.pan && (
+              <span className="badge badge--gold">🎯 Demo Result</span>
+            )}
+          </div>
           <h2 className="score-result__heading">Your PRISM Score</h2>
           <p className="score-result__range-advice">{range.advice}</p>
           <div className="score-result__meta">
@@ -275,6 +296,7 @@ function ScoreResult({ result, onReFetch }) {
 export default function DashboardPage() {
   const { user }                         = useAuth();
   const { scoreResult, loading, fetch: fetchScore, reset } = usePrismScore();
+  // Demo users land directly on the score since it's pre-seeded on login
   const [showFetch, setShowFetch]        = useState(!scoreResult);
 
   const handleFetched = () => {

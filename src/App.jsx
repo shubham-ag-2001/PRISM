@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { ROUTES } from './constants/routes';
 import ProtectedRoute from './components/ui/ProtectedRoute';
 import Navbar from './components/layout/Navbar';
@@ -7,6 +8,7 @@ import LandingPage from './pages/LandingPage/LandingPage';
 import AuthPage from './pages/AuthPage/AuthPage';
 import DashboardPage from './pages/DashboardPage/DashboardPage';
 import RecommendationsPage from './pages/RecommendationsPage/RecommendationsPage';
+import LenderDashboardPage from './pages/LenderDashboardPage/LenderDashboardPage';
 
 /**
  * App — Root component.
@@ -20,11 +22,13 @@ import RecommendationsPage from './pages/RecommendationsPage/RecommendationsPage
  */
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <AppRoutes />
-      </AuthProvider>
-    </BrowserRouter>
+    <ThemeProvider>
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }
 
@@ -53,6 +57,14 @@ function AppRoutes() {
             element={
               <ProtectedRoute>
                 <RecommendationsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path={ROUTES.LENDER_DASHBOARD}
+            element={
+              <ProtectedRoute>
+                <LenderDashboardPage />
               </ProtectedRoute>
             }
           />

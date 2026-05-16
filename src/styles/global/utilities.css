@@ -150,6 +150,8 @@
   background: linear-gradient(135deg, var(--clr-emerald-light), var(--clr-emerald));
   opacity: 0;
   transition: opacity var(--duration-base);
+  z-index: -1;
+  border-radius: inherit;
 }
 
 .btn--primary:hover:not(:disabled)::before {
@@ -157,12 +159,14 @@
 }
 
 .btn--primary:hover:not(:disabled) {
+  color: #050b18;  /* explicitly keep text dark — prevents invisible text on hover */
   transform: translateY(-2px);
   box-shadow: 0 0 36px rgba(0, 214, 143, 0.45), 0 8px 20px rgba(0, 0, 0, 0.25);
 }
 
-.btn--primary > * {
-  position: relative;
+/* Bare text nodes aren't wrapped — put z-index on the flex container itself */
+.btn--primary {
+  /* text content sits at this stacking context, ::before is z-index: -1 preventing text covering */
   z-index: 1;
 }
 

@@ -3,7 +3,7 @@ import { useScrollReveal } from '../hooks/useScrollReveal';
 import './CTASection.css';
 
 const SCORE_RANGES = [
-  { range: '750–850', label: 'Exceptional', color: '#00d68f', pct: 28 },
+  { range: '750–900', label: 'Exceptional', color: '#00d68f', pct: 28 },
   { range: '700–749', label: 'Very Good', color: '#00b4d8', pct: 22 },
   { range: '650–699', label: 'Good', color: '#7c3aed', pct: 20 },
   { range: '600–649', label: 'Fair', color: '#f59e0b', pct: 16 },
